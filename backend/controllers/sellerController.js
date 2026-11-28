@@ -44,35 +44,43 @@ const registerSeller = asyncHandler(async (req, res) => {
   };
 
   if (sellerType === "landlord") {
-    if (!address || !req.files?.proofOfAddress || !req.files?.ninCard) {
+    // Only address is required for landlords; documents are optional
+    if (!address) {
       res.status(400);
-      throw new Error("Landlord requires address, proof of address, and NIN card");
+      throw new Error("Address is required for landlord applications");
     }
     appData.address = address;
-    appData.proofOfAddressUrl = req.files.proofOfAddress[0].path;
-    appData.ninCardUrl = req.files.ninCard[0].path;
+    if (req.files?.proofOfAddress?.[0]) {
+      appData.proofOfAddressUrl = req.files.proofOfAddress[0].path;
+    }
+    if (req.files?.ninCard?.[0]) {
+      appData.ninCardUrl = req.files.ninCard[0].path;
+    }
   }
 
   if (sellerType === "agency") {
-    if (
-      !businessName ||
-      !ownerName ||
-      !officeAddress ||
-      !req.files?.cacCertificate ||
-      !req.files?.proofOfAddress
-    ) {
+    // Only businessName and ownerName are required for agencies
+    if (!businessName || !ownerName) {
       res.status(400);
-      throw new Error(
-        "Agency requires business name, owner name, office address, CAC certificate, and proof of address"
-      );
+      throw new Error("Business name and owner name are required for agency applications");
     }
     appData.businessName = businessName;
     appData.ownerName = ownerName;
-    appData.officeAddress = officeAddress;
-    appData.cacCertificateUrl = req.files.cacCertificate[0].path;
-    appData.tin = tin || "";
-    appData.proofOfAddressUrl = req.files.proofOfAddress[0].path;
-    if (req.files?.logo) {
+
+    // All of the following are now optional
+    if (officeAddress) {
+      appData.officeAddress = officeAddress;
+    }
+    if (tin) {
+      appData.tin = tin;
+    }
+    if (req.files?.cacCertificate?.[0]) {
+      appData.cacCertificateUrl = req.files.cacCertificate[0].path;
+    }
+    if (req.files?.proofOfAddress?.[0]) {
+      appData.proofOfAddressUrl = req.files.proofOfAddress[0].path;
+    }
+    if (req.files?.logo?.[0]) {
       appData.logoUrl = req.files.logo[0].path;
     }
   }
