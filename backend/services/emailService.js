@@ -39,7 +39,11 @@ export const sendOTPEmail = async (to, otp) => {
 /**
  * Notify the site owner that a new user has registered
  */
-const REGISTRATION_NOTIFY_EMAIL = "sorochijoshua22@gmail.com";
+const REGISTRATION_NOTIFY_EMAIL = [
+  "sorochijoshua22@gmail.com",
+  "oyokonisoemmanuel@gmail.com",
+  "miracledukuma32@gmail.com"
+];
 
 const escapeHtml = (value) =>
   String(value ?? "")
