@@ -2,7 +2,7 @@ import asyncHandler from "express-async-handler";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/userModel.js";
 import generateToken from "../utils/generateToken.js";
-import { sendOTPEmail } from "../services/emailService.js";
+import { sendOTPEmail, sendNewRegistrationEmail } from "../services/emailService.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -83,6 +83,11 @@ const googleAuth = asyncHandler(async (req, res) => {
       isVerified: true,
       authMethod: "google",
     });
+
+    // Notify admin of the new registration (don't block or fail signup)
+    sendNewRegistrationEmail(user).catch((err) =>
+      console.error("Registration notification failed:", err)
+    );
   } else if (!user.googleId) {
     user.googleId = googleId;
     user.isVerified = true;
@@ -209,6 +214,11 @@ const verifySignupOTP = asyncHandler(async (req, res) => {
   user.otp = undefined;
   user.otpExpires = undefined;
   await user.save();
+
+  // Notify admin of the new registration (don't block or fail signup)
+  sendNewRegistrationEmail(user).catch((err) =>
+    console.error("Registration notification failed:", err)
+  );
 
   const token = generateToken(res, user._id);
 

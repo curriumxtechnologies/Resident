@@ -37,6 +37,65 @@ export const sendOTPEmail = async (to, otp) => {
 };
 
 /**
+ * Notify the site owner that a new user has registered
+ */
+const REGISTRATION_NOTIFY_EMAIL = "sorochijoshua22@gmail.com";
+
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+export const sendNewRegistrationEmail = async (user) => {
+  const rows = [
+    ["Name", user.name],
+    ["Username", user.username],
+    ["Email", user.email],
+    ["Phone", user.phone],
+    ["Sign-up method", user.authMethod === "google" ? "Google" : "Email"],
+    ["Registered at", new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos" })],
+  ]
+    .filter(([, value]) => value)
+    .map(
+      ([label, value]) =>
+        `<p style="margin: 0 0 6px; font-size: 14px; color: #1a1c1e;"><strong>${label}:</strong> ${escapeHtml(value)}</p>`
+    )
+    .join("");
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 40px auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+      <div style="background: #001c4a; padding: 20px 28px;">
+        <p style="color: #fff; font-size: 16px; font-weight: 600; margin: 0;">New User Registration</p>
+      </div>
+      <div style="padding: 28px;">
+        <p style="color: #747781; font-size: 14px; margin: 0 0 16px;">Someone just registered on Rezident Homes.</p>
+        ${rows}
+      </div>
+      <div style="background: #f9f9fc; padding: 12px 28px; text-align: center;">
+        <p style="color: #999; font-size: 11px; margin: 0;">Rezident Homes · <a href="https://www.rezidenthomes.com" style="color: #c5aa23;">rezidenthomes.com</a></p>
+      </div>
+    </div>
+  `;
+
+  const { data, error } = await resend.emails.send({
+    from: "RezidentHomes <noreply@rezidenthomes.com>",
+    to: REGISTRATION_NOTIFY_EMAIL,
+    subject: `New registration: ${user.name || user.email}`,
+    html,
+  });
+
+  if (error) {
+    console.error("Resend error:", error);
+    throw new Error("Failed to send registration notification email");
+  }
+
+  return data;
+};
+
+/**
  * Send inquiry email to seller - FOR SALE properties
  */
 export const sendSaleInquiryEmail = async (sellerEmail, inquiryData) => {
